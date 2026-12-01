@@ -16,7 +16,7 @@ function results = helmholtz_ordering_investigation()
 clc;
 
 %% 1. Build the finite-difference Helmholtz matrix
-m = 10;                         % 10 x 10 interior grid = 100 unknowns
+m = 100;                         % 10 x 10 interior grid = 100 unknowns
 N = m^2;
 h = 1/(m + 1);                 % grid spacing on the unit square
 k = 4;                          % wavenumber; chosen below first discrete eigenfrequency
@@ -45,7 +45,7 @@ pNatural = 1:N;
 pRCM = symrcm(S);
 pMD = exact_minimum_degree(S);
 pAMD = symamd(S);
-[rMark, cMark, markowitzTrace] = markowitz_pattern_order(S);
+[rMark, cMark] =MarkowitzPivoting(S);
 
 names = {'Natural'; 'Reverse Cuthill-McKee'; 'Exact minimum degree'; ...
          'Approximate minimum degree'; 'Markowitz pivoting'};
@@ -65,7 +65,11 @@ end
 
 % Put the results in a MATLAB table.
 Bandwidth = zeros(nMethods,1);
-FillPositions = zeros(nMethods,1);
+FillPositions = zeros(nMethods,1); % Show the pivot choices made by the Markowitz heuristic
+% MarkowitzPivotHistory = array2table(markowitzTrace, ...
+%     'VariableNames', {'OriginalRow','OriginalColumn','MarkowitzScore','NewFill'});
+% fprintf('\nFirst 15 Markowitz pivots (indices refer to original A):\n');
+% disp(MarkowitzPivotHistory(1:min(15,height(MarkowitzPivotHistory)),:));
 LNonzeros = zeros(nMethods,1);
 UNonzeros = zeros(nMethods,1);
 FactorNonzeros = zeros(nMethods,1);
@@ -116,11 +120,11 @@ for q = 1:nMethods
 end
 sgtitle('Symbolic LU factors after each ordering');
 
-%% 6. Show the pivot choices made by the Markowitz heuristic
-MarkowitzPivotHistory = array2table(markowitzTrace, ...
-    'VariableNames', {'OriginalRow','OriginalColumn','MarkowitzScore','NewFill'});
-fprintf('\nFirst 15 Markowitz pivots (indices refer to original A):\n');
-disp(MarkowitzPivotHistory(1:min(15,height(MarkowitzPivotHistory)),:));
+% %% 6. Show the pivot choices made by the Markowitz heuristic
+% MarkowitzPivotHistory = array2table(markowitzTrace, ...
+%     'VariableNames', {'OriginalRow','OriginalColumn','MarkowitzScore','NewFill'});
+% fprintf('\nFirst 15 Markowitz pivots (indices refer to original A):\n');
+% disp(MarkowitzPivotHistory(1:min(15,height(MarkowitzPivotHistory)),:));
 
 % Save a copy of the comparison table for the project report.
 writetable(results, 'helmholtz_ordering_results.csv');

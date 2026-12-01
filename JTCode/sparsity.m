@@ -53,11 +53,39 @@ fullcost = m*(m+1)*(2*m+1)/6 + m*(m-1)/2
 bestcost = sum(A,'all')
 pause
 
-% Run heuristic optimisation scheme
-[Aopt,rperm,cperm] = optimizeGE(A)
-spy(Aopt,ms)
-cost = count_cost(Aopt)
+% % Run heuristic optimisation scheme
+% [Aopt,rperm,cperm] = optimizeGE(A)
+% spy(Aopt,ms)
+% cost = count_cost(Aopt)
+% title(['cost = ',num2str(cost)])
+% set(gca,'fontsize',16)
+% fullcost = m*(m+1)*(2*m+1)/6 + m*(m-1)/2
+% bestcost = sum(Aopt,'all')
+
+% New optimisation Algorithms
+[P, Q] = MarkowitzPivoting(A);
+A_mark = A(P, Q);
+spy(A_mark, ms)
+cost = count_cost(A_mark)
 title(['cost = ',num2str(cost)])
 set(gca,'fontsize',16)
 fullcost = m*(m+1)*(2*m+1)/6 + m*(m-1)/2
-bestcost = sum(Aopt,'all')
+bestcost = sum(A_mark, 'all')
+
+amd_perm = amd(sparse(A));
+A_amd = A(amd_perm, amd_perm);
+spy(A_amd, ms)
+cost = count_cost(A_amd)
+title(['cost = ',num2str(cost)])
+set(gca,'fontsize',16)
+fullcost = m*(m+1)*(2*m+1)/6 + m*(m-1)/2
+bestcost = sum(A_amd, 'all')
+
+rcm_perm = symrcm(sparse(A));
+A_rcm = A(rcm_perm, rcm_perm);
+spy(A_rcm, ms)
+cost = count_cost(A_rcm)
+title(['cost = ',num2str(cost)])
+set(gca,'fontsize',16)
+fullcost = m*(m+1)*(2*m+1)/6 + m*(m-1)/2
+bestcost = sum(A_rcm, 'all')

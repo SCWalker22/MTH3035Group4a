@@ -8,11 +8,11 @@ density =  0.1; % density of generated matrix
 t = 1000; % test number
 
 % add to method arrays to plot original matrix
-%id_perm = @(A) 1:n; % returns original permutation of matrix
+id_perm = @(A) 1:n; % returns original permutation of matrix
 
 % cell array of ordering method functions
-methods = {@symrcm, @symamd, @MarkowitzPivoting, @dissect}; 
-method_names = ["RCM", "AMD", "Markowitz", "Dissection"];
+methods = {id_perm, @symrcm, @symamd, @MarkowitzPivoting, @dissect}; 
+method_names = ["Origina", "RCM", "AMD", "MP", "ND"];
 m = length(methods);
 
 % fill-ins for each method
