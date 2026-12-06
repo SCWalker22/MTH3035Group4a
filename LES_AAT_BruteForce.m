@@ -11,10 +11,10 @@ B = [1 0 0 1 1 0 0 0 0 0 0;...
     1 0 0 0 1 1 1 0 0 0 0;...
     0 0 0 0 1 1 0 1 0 0 0;...
     0 0 0 0 1 1 0 0 1 0 0];
-
+n = 11;
 A = B+transpose(B)+10*eye(n);
 
-n = 11;
+
 
 p = perms(1:n); % all permutations
 
@@ -48,7 +48,7 @@ RCM_perm = symrcm(A);
 A_RCM = A(RCM_perm, RCM_perm);
 
 % AMD A
-AMD_perm = symamd(A);
+AMD_perm = amd(A);
 A_AMD = A(AMD_perm, AMD_perm);
 
 
