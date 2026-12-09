@@ -1,5 +1,6 @@
 % Produces a heatmap for frequencies of entries for each method (if method
-% is ever 'optimal') when the method produces a low enough fill-in.
+% is ever 'optimal') when the method produces a low enough fill-in. Then
+% tests how well each frequency matrix performs by finding it's fill-in.
 
 % Used to see if there's a pattern for when each method is 'optimal' and
 % which methods consistently produce 'low' fill-ins.
@@ -21,19 +22,17 @@
 %     to see an accurate frequency plot.
 
 n = 100; % square matrix dimensions
-density =  0.1; % density of generated matrix
+density = 0.02; % density of generated matrix
 t = 10000; % test number
 
 % cell array of ordering method functions
-%methods = {@symrcm, @symamd, @MarkowitzPivoting, @dissect}; 
-%method_names = ["RCM", "AMD", "Markowitz", "Dissection"];
-methods = {@symamd, @dissect};
-method_names = ["AMD", "Dissection"];
+methods = {@symrcm, @amd, @markowitz_pattern_order, @dissect}; 
+method_names = ["RCM", "AMD", "MP", "ND"];
 m = length(methods);
 
 % if a permutation is found with fill-in <= f_tol, found an 'optimal' order
 % use 'SymMethodsComparison.m' to get a good f_tol value
-f_tol = 1400;
+f_tol = 30;
 
 % frequency of matrix for each method when method produces 'optimal' perm
 method_A_freq = repmat({zeros(n, n)}, m, 1);
@@ -41,7 +40,7 @@ method_A_freq = repmat({zeros(n, n)}, m, 1);
 count = zeros(m, 1); % count for times each method produces 'optimal' perm
 
 % plot the '2 * p_tol' highest non-diagonal values of each frequency matrix
-p_tol = 100;
+p_tol = 300;
 
 % testing
 for i = 1:t
@@ -68,7 +67,8 @@ for i = 1:t
     end
 end
 
-% plotting shapes of overall matrices as heatmap
+% plotting shapes of overall matrices as heatmap 
+% testing fill-ins of resulting matrices, plotting related matrices
 for i = 1:m
     c = count(i);
 
@@ -76,9 +76,16 @@ for i = 1:m
     if c ~= 0
         A_freq = method_A_freq{i};
 
+        % plotting
+
         % diagonal values are much larger than any other point (due to
         % sparsity), set diagonals to maximum non-diagonal entry
         max_value = max(1, max(A_freq(A_freq < c)));
+
+        if max_value == c - 1
+            max_value = c;
+        end
+
         A_freq(A_freq >= c) = max_value;
 
         % lowest values that pass threshold
@@ -89,11 +96,14 @@ for i = 1:m
 
         % final matrix's heatmap plot
         figure
-        heatmap(A_freq, "GridVisible", "off", "Colormap", copper, ...
-            "CellLabelColor", "none", ...
-            "ColorLimits", [max(min_mv - 1, 0) max_value])
+        h = heatmap(A_freq, GridVisible = "off", Colormap = parula(4), ...
+            CellLabelColor = "none", ...
+            ColorLimits = [max(min_mv - 1, 0) max_value], FontSize = 20);
+        s = struct(h);
+        s.XAxis.Visible = "off";
+        s.YAxis.Visible = "off";
+
         title(method_names(i) + " frequency plot")
     end
-
     disp(method_names(i) + " optimal method count: " + c)
 end
