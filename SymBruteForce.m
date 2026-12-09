@@ -1,11 +1,8 @@
-% Produces sparsity plots for matrices and their lower triangular matrix
-% after Cholesky decomposition.
-
 % Used to compare how well ordering methods perform against each other, the 
 % original matrix and the optimal matrix (found through brute forcing every
 % permutation).
 
-%rng(1) % set seed for reproducibility
+rng(1) % set seed for reproducibility
 
 n = 10; % square matrix dimensions
 density = 1 / 3; % density of generated matrix
@@ -45,11 +42,11 @@ RCM_perm = symrcm(A);
 A_RCM = A(RCM_perm, RCM_perm);
 
 % AMD A
-AMD_perm = symamd(A);
+AMD_perm = amd(A);
 A_AMD = A(AMD_perm, AMD_perm);
 
 % Markowitz A
-Markowitz_perm = MarkowitzPivoting(A);
+Markowitz_perm = markowitz_pattern_order(A);
 A_Markowitz = A(Markowitz_perm, Markowitz_perm);
 
 % nested dissection A
@@ -58,18 +55,22 @@ A_dissection = A(dissection_perm, dissection_perm);
 
 % cell array of matrices
 matrices = {A, A_opt, A_RCM, A_AMD, A_Markowitz, A_dissection};
-matrices_names = ["Original", "Optimal", "RCM", "AMD", "Markowitz", "Dissection"];
+matrices_names = ["Original", "Optimal", "RCM", "AMD", "MP", "ND"];
 m = length(matrices);
 
 % histogram for number of permutations that give each fill-in value
 figure
 histogram(fill_ins);
-title("Permutation count for each fill-in value")
-ylabel("Number of permutations");
-xlabel("Fill-in");
+title("Permutation count for each fill-in value", FontSize = 25)
+ylabel("Number of permutations", FontSize = 20);
+xlabel("Fill-in", FontSize = 20);
+ax = gca;
+ax.XAxis.FontSize = 15;
+ax.YAxis.FontSize = 15;
 
 % sparsity plots
 figure
+%sgtitle("Sparsity patterns and fill-ins for each method", FontSize = 25)
 for i = 1:m
     matrix_i = matrices{i};
 
@@ -81,11 +82,12 @@ for i = 1:m
     % sparsity pattern
     subplot(2, m, i)
     spy(matrix_i)
-    title(matrices_names(i) + " A")
+    title(matrices_names(i) + " A", FontSize = 13)
+    xlabel("");
 
     % chol sparsity pattern
     subplot(2, m, i + m)
     spy(matrix_i_chol)
-    title("Chol " + matrices_names(i) + " A")
-    xlabel("Fill-in: " + matrix_i_fill)
+    title("Chol " + matrices_names(i) + " A", FontSize = 13)
+    xlabel("Fill-in: " + matrix_i_fill, FontSize = 12)
 end
