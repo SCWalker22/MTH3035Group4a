@@ -5,13 +5,13 @@
 
 n = 100; % square matrix dimensions
 density = 0.3; % density of generated matrix
-t = 10000; % test number
+t = 1000; % test number
 
 id_perm = @(A) 1:n; % returns original permutation of matrix
 
 % cell array of ordering method functions
 methods = {@symrcm, @amd, @MarkowitzPivoting, @dissect};
-method_names = ["Original", "RCM", "AMD", "MP", "ND"];
+method_names = ["RCM", "AMD", "MP", "ND"];
 m = length(methods);
 
 % fill-ins for each method
