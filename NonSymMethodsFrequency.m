@@ -96,9 +96,13 @@ for i = 1:m
 
         % final matrix's heatmap plot
         figure
-        heatmap(A_freq, "GridVisible", "off", "Colormap", parula(4), ...
-            "CellLabelColor", "none", ...
-            "ColorLimits", [max(min_mv - 1, 0) max_value])
+        h = heatmap(A_freq, GridVisible = "off", Colormap = parula(4), ...
+            CellLabelColor = "none", ...
+            ColorLimits = [max(min_mv - 1, 0) max_value], FontSize = 20);
+        s = struct(h);
+        s.XAxis.Visible = "off";
+        s.YAxis.Visible = "off";
+
         title(method_names(i) + " frequency plot")
     end
 
