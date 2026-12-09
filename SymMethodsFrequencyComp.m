@@ -16,11 +16,11 @@
 
 n = 100; % square matrix dimensions
 density = 0.1; % density of generated matrix
-t = 50000; % test number
+t = 10000; % test number
 
 % only interested in when the first ordering method in the list performs 
 % better than the second
-methods = {@dissect, @symamd}; 
+methods = {@dissect, @amd}; 
 method_names = ["Dissection", "AMD"];
 
 % frequency of matrix for first method when method performs better than the
@@ -79,20 +79,25 @@ A_freq(A_freq < min_mv) = 0;
 
 % final matrix's heatmap plot
 figure
-heatmap(A_freq, "GridVisible", "off", "Colormap", copper, ...
-    "CellLabelColor", "none", ...
-    "ColorLimits", [max(min_mv - 1, 0) max_value])
+h = heatmap(A_freq, GridVisible = "off", Colormap = parula(4), ...
+    CellLabelColor = "none", ...
+    ColorLimits = [max(min_mv - 1, 0) max_value], FontSize = 20);
+s = struct(h);
+s.XAxis.Visible = "off";
+s.YAxis.Visible = "off";
+
 title(method_names(1) + " frequency plot")
 
 disp(method_names(1) + " was better than " + method_names(2) + " " + ...
     count + " times.")
 
 % overlapping histogram plot of fill-ins for both methods
-%figure
-%bins = max(3, floor(15 * log10(n + 1) - 10)); % histogram bins
-%histogram(fill_ins(:, 1), bins, "DisplayName", method_names(1));
-%hold on
-%histogram(fill_ins(:, 2), bins, "DisplayName", method_names(2));
-%ylabel("No. permutations");
-%xlabel("Fill-in");
-%legend
+figure
+sgtitle("Permutation count for each fill-in value", FontSize = 20)
+bins = max(3, floor(15 * log10(n + 1) - 10)); % histogram bins
+histogram(fill_ins(:, 1), bins, "DisplayName", method_names(1));
+hold on
+histogram(fill_ins(:, 2), bins, "DisplayName", method_names(2));
+ylabel("No. permutations");
+xlabel("Fill-in");
+legend
