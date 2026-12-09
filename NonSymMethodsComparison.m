@@ -5,13 +5,12 @@
 
 n = 100; % square matrix dimensions
 density = 0.1; % density of generated matrix
-t = 1000; % test number
+t = 10000; % test number
 
-% add to method arrays to plot original matrix
 id_perm = @(A) 1:n; % returns original permutation of matrix
 
 % cell array of ordering method functions
-methods = {id_perm, @symrcm, @amd, @MarkowitzPivoting, @dissect};
+methods = {id_perm, @symrcm, @amd, @markowitz_pattern_order, @dissect};
 method_names = ["Original", "RCM", "AMD", "MP", "ND"];
 m = length(methods);
 
@@ -24,19 +23,19 @@ for i = 1:t
 
     % generate random n x n matrix with density
     A = sprand(n, n, density) + speye(n);
-
+    
     % fill-in for each method
     for j = 1:m
         % reorder A
         % Markowitz returns distinct row and column permutations
-        if isequal(methods{j}, @MarkowitzPivoting)
-            [P, Q] = MarkowitzPivoting(full(A));
+        if isequal(methods{j}, @markowitz_pattern_order)
+            [P, Q] = markowitz_pattern_order(A);
             A_perm = A(P, Q);
         else
             perm = methods{j}(A);
             A_perm = A(perm, perm);
         end
-
+            
         % fill-in
         % second input stops lu() from pivoting matrix when performing LU
         [L, U] = lu(A_perm, 0);
@@ -61,7 +60,7 @@ end
 
 % plotting histogram with fitted normal distribution
 figure
-sgtitle("Permutation count for each fill-in value")
+sgtitle("Permutation count for each fill-in value", FontSize = 20)
 
 bins = max(3, floor(15 * log10(n + 1) - 10)); % histogram bins
 [min_fill_in, max_fill_in] = bounds(fill_ins(:)); % min and max fill-in
@@ -70,9 +69,10 @@ for i = 1:m
     subplot(m, 1, i)
     h = histfit(fill_ins(:, i), bins);
     h(2).Color = "red";
-    subtitle(method_names(i))
-    ylabel("No. permutations");
-    xlabel("Fill-in");
+    set(gca, FontSize = 10);
+    subtitle(method_names(i), FontSize = 15)
+    ylabel("No. perms", FontSize = 13);
+    xlabel("Fill-in", FontSize = 13);
     xlim([min_fill_in, max_fill_in]); % useful to compare distributions
     %xlim([min_fill_in, Inf]) % useful to see individual distributions
 end
