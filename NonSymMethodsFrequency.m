@@ -17,21 +17,23 @@
 % Note that the actual number of points plotted will have a minimum of
 % p_tol but can have a high ceiling - if the lowest frequency number 
 % that passes the threshold is very common in the frequency matrix.
-%   - a good f_tol should produce a low-medium optimal method count a 
-%     method to see an accurate frequency plot.
+%   - a good f_tol should produce a low optimal method count for a method
+%     to see an accurate frequency plot.
 
 n = 100; % square matrix dimensions
-density =  2 / n; % density of generated matrix
-t = 2500; % test number
+density = 0.3; % density of generated matrix
+t = 10000; % test number
 
 % cell array of ordering method functions
-methods = {@symrcm, @amd, @MarkowitzPivoting, @dissect}; 
-method_names = ["RCM", "AMD", "Markowitz", "Dissection"];
+%methods = {@symrcm, @amd, @markowitz_pattern_order, @dissect}; 
+%method_names = ["RCM", "AMD", "MP", "ND"];
+methods = {@markowitz_pattern_order};
+method_names = ["MP"];
 m = length(methods);
 
 % if a permutation is found with fill-in <= f_tol, found an 'optimal' order
 % use 'NonSymMethodsComparison.m' to get a good f_tol value
-f_tol = 200;
+f_tol = 4400;
 
 % frequency of matrix for each method when method produces 'optimal' perm
 method_A_freq = repmat({zeros(n, n)}, m, 1);
@@ -43,7 +45,7 @@ p_tol = 250;
 
 % testing
 for i = 1:t
-    %rng(i); % set seed for reproducibility
+    rng(i); % set seed for reproducibility
     
     % generate random n x n matrix with density
     A = sprand(n, n, density) + speye(n);
@@ -51,9 +53,9 @@ for i = 1:t
     % fill-in for each method
     for j = 1:m
         % reorder A
-        % MarkowitzPivoting returns distinct row and column permutations
-        if isequal(methods{j}, @MarkowitzPivoting)
-            [P, Q] = MarkowitzPivoting(full(A));
+        % Markowitz returns distinct row and column permutations
+        if isequal(methods{j}, @markowitz_pattern_order)
+            [P, Q] = markowitz_pattern_order(A);
             A_perm = A(P, Q);
         else
             perm = methods{j}(A);
@@ -69,7 +71,7 @@ for i = 1:t
         if fill_in <= f_tol
             method_A_freq{j} = method_A_freq{j} + spones(A);
             count(j) = count(j) + 1;
-        end 
+        end
     end
 end
 
@@ -94,7 +96,7 @@ for i = 1:m
 
         % final matrix's heatmap plot
         figure
-        heatmap(A_freq, "GridVisible", "off", "Colormap", copper, ...
+        heatmap(A_freq, "GridVisible", "off", "Colormap", parula(4), ...
             "CellLabelColor", "none", ...
             "ColorLimits", [max(min_mv - 1, 0) max_value])
         title(method_names(i) + " frequency plot")
