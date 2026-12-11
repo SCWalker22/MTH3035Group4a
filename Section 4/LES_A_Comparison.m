@@ -7,8 +7,8 @@
 n = 11; % square matrix dimensions
 
 % Cell array of ordering method functions
-methods = {@GreedyMinimum, @Optimal};
-method_names = ["Greedy Minimum-cost", "UB Optimal"];
+methods = {@Original, @markowitz_pattern_order, @GreedyMinimum, @Optimal};
+method_names = ["Original", "Markowitz Pivoting", "Greedy Minimum-cost", "UB Optimal"];
 m = length(methods);
 
 % Fill-ins for each permutation
@@ -39,8 +39,8 @@ for j = 1:m
         cperm = [10	11	8	9	3	4	2	5	6	1	7];
         A_perm = sparse(A(rperm, cperm));
 
-    elseif isequal(methods{j}, @MarkowitzPivoting)
-        [P, Q] = MarkowitzPivoting(full(A));
+    elseif isequal(methods{j}, @markowitz_pattern_order)
+        [P, Q] = markowitz_pattern_order(full(A));
         A_perm = sparse(A(P, Q));
 
     elseif isequal(methods{j}, @Optimal)
@@ -76,7 +76,7 @@ for j = 1:m
     % plot combined sparsity pattern of L and U
     subplot(2, m, j + m)
     spy(spones(L) + spones(U))
-    title(method_names(j) + ": L and U combined",'FontSize', 16)
+    title(method_names(j) + ": L and U combined",'FontSize', 12)
     xlabel("Fill-in: " + fill_ins(j))
 
 end
